@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://android.com"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://android.com"
     android:layout_width="match_parent"
     android:layout_height="@dimen/track_layout_height"
@@ -57,7 +57,7 @@
                 android:layout_height="wrap_content"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_dot"
-                app:tint="?attr/colorOnSurface" />
+                app:tint="?attr/colorSecondaryVariant" />
 
             <TextView
                 android:id="@+id/TrackTime"
@@ -75,6 +75,6 @@
         android:layout_height="wrap_content"
         android:contentDescription="@null"
         android:src="@drawable/ic_arrow_forward"
-        app:tint="?attr/colorOnSurface" />
+        app:tint="?attr/colorSecondaryVariant" />
 
 </LinearLayout>
