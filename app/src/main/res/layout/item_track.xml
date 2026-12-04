@@ -10,7 +10,7 @@
     android:paddingVertical="8dp">
 
     <ImageView
-        android:id="@+id/ivArtwork"
+        android:id="@+id/iv_artwork"
         android:layout_width="@dimen/track_image_standard"
         android:layout_height="@dimen/track_image_standard"
         android:contentDescription="@null"
@@ -25,7 +25,7 @@
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/TrackName"
+            android:id="@+id/track_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -42,7 +42,7 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/ArtistName"
+                android:id="@+id/artist_name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -60,7 +60,7 @@
                 app:tint="?attr/colorSecondaryVariant" />
 
             <TextView
-                android:id="@+id/TrackTime"
+                android:id="@+id/track_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
