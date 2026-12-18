@@ -8,9 +8,12 @@
     <string name="support">Написать в поддержку</string>
     <string name="agreement">Пользовательское соглашение</string>
     <string name="back">Назад</string>
+    <string name="update">Обновить</string>
     <string name="share_course_url">https://practicum.yandex.ru/profile/android-developer-plus/</string>
     <string name="support_email">otchugashmaadyr-ool@yandex.ru</string>
     <string name="support_subject">Сообщение разработчикам и разработчицам приложения Playlist Maker</string>
     <string name="support_body">Спасибо разработчикам и разработчицам за крутое приложение!</string>
     <string name="agreement_url">https://yandex.ru/legal/practicum_offer/ru/</string>
+    <string name="nothing_was_found">Ничего не нашлось</string>
+    <string name="connection_problem">Проблемы со связью\n\nЗагрузка не удалась. Проверьте подключение к интернету</string>
 </resources>
