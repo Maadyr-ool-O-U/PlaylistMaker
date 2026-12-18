@@ -3,20 +3,47 @@ package com.practicum.playlistmaker
 import android.os.Bundle
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.content.Context
 import android.view.inputmethod.InputMethodManager
+import android.view.inputmethod.EditorInfo
 import android.view.View
 import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.RecyclerView
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class SearchActivity : AppCompatActivity() {
 
     private var searchText: String = ""
+    private var lastSearchQuery: String = ""
     private lateinit var searchEditText: EditText
+    private lateinit var tracksRecyclerView: RecyclerView
+    private lateinit var placeholderContainer: LinearLayout
+    private lateinit var placeholderImage: ImageView
+    private lateinit var placeholderText: TextView
+    private lateinit var refreshButton: Button
+
+    private val iTunesBaseUrl = "https://itunes.apple.com"
+
+    private val retrofit = Retrofit.Builder()
+        .baseUrl(iTunesBaseUrl)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    private val iTunesService = retrofit.create(ITunesApi::class.java)
+
+    private val tracks = ArrayList<Track>()
+    private val adapter = TrackAdapter(tracks)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +58,12 @@ class SearchActivity : AppCompatActivity() {
         val ivArrowBack = findViewById<ImageView>(R.id.iv_arrow_back)
         searchEditText = findViewById(R.id.searchEditText)
         val clearIcon = findViewById<ImageView>(R.id.clearIcon)
+        tracksRecyclerView = findViewById(R.id.Tracks)
+        placeholderContainer = findViewById(R.id.placeholderContainer)
+        placeholderImage = findViewById(R.id.placeholderImage)
+        placeholderText = findViewById(R.id.placeholderText)
+        refreshButton = findViewById(R.id.refreshButton)
+        tracksRecyclerView.adapter = adapter
 
         ivArrowBack.setOnClickListener {
             finish()
@@ -39,8 +72,19 @@ class SearchActivity : AppCompatActivity() {
         clearIcon.setOnClickListener {
             searchEditText.setText("")
             searchEditText.clearFocus()
-            val inputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            val inputMethodManager =
+                getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             inputMethodManager?.hideSoftInputFromWindow(searchEditText.windowToken, 0)
+
+            tracks.clear()
+            adapter.notifyDataSetChanged()
+            hidePlaceholder()
+        }
+
+        refreshButton.setOnClickListener {
+            if (lastSearchQuery.isNotEmpty()) {
+                searchTracks(lastSearchQuery)
+            }
         }
 
         searchEditText.doOnTextChanged { s, _, _, _ ->
@@ -51,41 +95,70 @@ class SearchActivity : AppCompatActivity() {
                 View.VISIBLE
             }
         }
-        val trackList = arrayListOf(
-            Track(
-                trackName = "Smells Like Teen Spirit",
-                artistName = "Nirvana",
-                trackTime = "5:01",
-                artworkUrl100 = "https://is5-ssl.mzstatic.com/image/thumb/Music115/v4/7b/58/c2/7b58c21a-2b51-2bb2-e59a-9bb9b96ad8c3/00602567924166.rgb.jpg/100x100bb.jpg"
-            ),
-            Track(
-                trackName = "Billie Jean",
-                artistName = "Michael Jackson",
-                trackTime = "4:35",
-                artworkUrl100 = "https://is5-ssl.mzstatic.com/image/thumb/Music125/v4/3d/9d/38/3d9d3811-71f0-3a0e-1ada-3004e56ff852/827969428726.jpg/100x100bb.jpg"
-            ),
-            Track(
-                trackName = "Stayin' Alive",
-                artistName = "Bee Gees",
-                trackTime = "4:10",
-                artworkUrl100 = "https://is4-ssl.mzstatic.com/image/thumb/Music115/v4/1f/80/1f/1f801fc1-8c0f-ea3e-d3e5-387c6619619e/16UMGIM86640.rgb.jpg/100x100bb.jpg"
-            ),
-            Track(
-                trackName = "Whole Lotta Love",
-                artistName = "Led Zeppelin",
-                trackTime = "5:33",
-                artworkUrl100 = "https://is2-ssl.mzstatic.com/image/thumb/Music62/v4/7e/17/e3/7e17e33f-2efa-2a36-e916-7f808576cf6b/mzm.fyigqcbs.jpg/100x100bb.jpg"
-            ),
-            Track(
-                trackName = "Sweet Child O'Mine",
-                artistName = "Guns N' Roses",
-                trackTime = "5:03",
-                artworkUrl100 = "https://is5-ssl.mzstatic.com/image/thumb/Music125/v4/a0/4d/c4/a04dc484-03cc-02aa-fa82-5334fcb4bc16/18UMGIM24878.rgb.jpg/100x100bb.jpg"
-            )
-        )
 
-        val Tracks = findViewById<RecyclerView>(R.id.Tracks)
-        Tracks.adapter = TrackAdapter(trackList)
+        searchEditText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                if (searchEditText.text.isNotEmpty()) {
+                    searchTracks(searchEditText.text.toString())
+                }
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun searchTracks(query: String) {
+        lastSearchQuery = query
+        iTunesService.search(query).enqueue(object : Callback<TracksResponse> {
+            override fun onResponse(
+                call: Call<TracksResponse>,
+                response: Response<TracksResponse>
+            ) {
+                if (response.isSuccessful) {
+                    tracks.clear()
+                    val results = response.body()?.results
+                    if (!results.isNullOrEmpty()) {
+                        tracks.addAll(results)
+                        adapter.notifyDataSetChanged()
+                        hidePlaceholder()
+                    } else {
+                        adapter.notifyDataSetChanged()
+                        showEmptyPlaceholder()
+                    }
+                } else {
+                    tracks.clear()
+                    adapter.notifyDataSetChanged()
+                    showErrorPlaceholder()
+                }
+            }
+            override fun onFailure(call: Call<TracksResponse>, t: Throwable) {
+                tracks.clear()
+                adapter.notifyDataSetChanged()
+                showErrorPlaceholder()
+            }
+        })
+    }
+
+    private fun showEmptyPlaceholder() {
+        tracksRecyclerView.visibility = View.GONE
+        placeholderContainer.visibility = View.VISIBLE
+        placeholderImage.setImageResource(R.drawable.ic_nothing_found)
+        placeholderText.text = getString(R.string.nothing_was_found)
+        refreshButton.visibility = View.GONE
+    }
+
+    private fun showErrorPlaceholder() {
+        tracksRecyclerView.visibility = View.GONE
+        placeholderContainer.visibility = View.VISIBLE
+        placeholderImage.setImageResource(R.drawable.ic_no_inet)
+        placeholderText.text = getString(R.string.connection_problem)
+        refreshButton.visibility = View.VISIBLE
+    }
+
+    private fun hidePlaceholder() {
+        placeholderContainer.visibility = View.GONE
+        tracksRecyclerView.visibility = View.VISIBLE
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
