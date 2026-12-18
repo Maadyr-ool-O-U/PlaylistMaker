@@ -15,14 +15,14 @@ import java.util.Locale
 class TrackViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
     private val ivArtwork: ImageView = itemView.findViewById(R.id.iv_artwork)
-    private val TrackName: TextView = itemView.findViewById(R.id.track_name)
-    private val ArtistName: TextView = itemView.findViewById(R.id.artist_name)
-    private val TrackTime: TextView = itemView.findViewById(R.id.track_time)
+    private val trackName: TextView = itemView.findViewById(R.id.track_name)
+    private val artistName: TextView = itemView.findViewById(R.id.artist_name)
+    private val trackTime: TextView = itemView.findViewById(R.id.track_time)
 
     fun bind(model: Track) {
-        TrackName.text = model.trackName ?: ""
-        ArtistName.text = model.artistName ?: ""
-        TrackTime.text = SimpleDateFormat("mm:ss", Locale.getDefault())
+        trackName.text = model.trackName ?: ""
+        artistName.text = model.artistName ?: ""
+        trackTime.text = SimpleDateFormat("mm:ss", Locale.getDefault())
             .format(model.trackTimeMillis ?: 0L)
 
         Glide.with(itemView)
